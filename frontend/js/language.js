@@ -1,4 +1,3 @@
-// Each row: element, English, Hindi, Assamese
 // MEDHIRA - shared translations. Each row: English | Hindi | Assamese
 (function () {
 const rows = `
@@ -101,7 +100,7 @@ function translate(text) {
 
 // Remember the English text so the language can be switched back
 function update(node) {
-    if (node.parentElement && node.parentElement.closest("script, style, select, .language-list")) return;
+    if (node.parentElement && node.parentElement.closest("script, style, select, .language-list, .lang-bar")) return;
     if (node.nodeValue !== node.shown) node.english = node.nodeValue;
     const result = translate(node.english);
     const [, before, after] = node.english.match(/^(\s*)[\s\S]*?(\s*)$/);
@@ -134,6 +133,85 @@ picker.addEventListener("change", () => {
 
 const originalAlert = window.alert;
 window.alert = message => originalAlert(translate(message));
+
+// Show the choice as three buttons inside the green area
+picker.style.display = "none";
+const bar = document.createElement("div");
+bar.className = "lang-bar";
+bar.setAttribute("role", "group");
+bar.setAttribute("aria-label", "Choose language");
+bar.style.cssText = "display:flex;flex-wrap:wrap;justify-content:center;gap:4px;width:fit-content;max-width:100%;padding:4px;border-radius:14px;background:#174532";
+
+const choices = [["en", "English"], ["hi", "हिन्दी"], ["as", "অসমীয়া"]].map(([code, label]) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = label;
+    button.dataset.code = code;
+    button.style.cssText = "border:none;border-radius:10px;padding:10px 14px;font:bold 17px Arial,sans-serif;cursor:pointer";
+    button.addEventListener("click", () => {
+        picker.value = code;
+        picker.dispatchEvent(new Event("change"));
+    });
+    bar.appendChild(button);
+    return button;
+});
+
+function markChoice() {
+    choices.forEach(button => {
+        const chosen = button.dataset.code === language;
+        button.setAttribute("aria-pressed", chosen);
+        button.style.background = chosen ? "white" : "transparent";
+        button.style.color = chosen ? "#174532" : "white";
+    });
+}
+picker.addEventListener("change", markChoice);
+markChoice();
+
+const navbar = document.querySelector(".navbar");
+const sidebar = document.querySelector(".sidebar");
+const header = document.querySelector("header");
+if (navbar) {
+    navbar.appendChild(bar);
+} else if (sidebar) {
+    bar.style.margin = "0 0 14px";
+    sidebar.querySelector(".logo").after(bar);
+} else if (header) {
+    bar.style.margin = "10px auto 0";
+    header.appendChild(bar);
+} else {
+    document.body.prepend(bar);
+}
+
+// First visit: ask for a language before the page can be used
+let saved = null;
+try { saved = localStorage.getItem("medhira-language"); } catch (e) {}
+
+if (!saved) {
+    const popup = document.createElement("dialog");
+    popup.setAttribute("aria-label", "Choose your language");
+    popup.style.cssText = "margin:auto;padding:28px;border:3px solid #245c48;border-radius:18px;text-align:center;width:min(360px,92vw)";
+    popup.innerHTML = '<h2 class="language-list" style="display:block;color:#174532;margin:0 0 16px">Choose your language<br>भाषा चुनें<br>ভাষা বাছনি কৰক</h2>';
+
+    [["en", "English"], ["hi", "हिन्दी"], ["as", "অসমীয়া"]].forEach(([code, label]) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "language-list";
+        button.textContent = label;
+        button.style.cssText = "display:block;width:100%;margin:10px 0;padding:16px;font-size:24px;font-weight:bold;border:none;border-radius:12px;background:#245c48;color:white;cursor:pointer";
+        button.addEventListener("click", () => {
+            picker.value = code;
+            picker.dispatchEvent(new Event("change"));
+            popup.close();
+            popup.remove();
+        });
+        popup.appendChild(button);
+    });
+
+    // Escape should not skip the choice
+    popup.addEventListener("cancel", event => event.preventDefault());
+    document.body.appendChild(popup);
+    popup.showModal();
+}
 
 updateAll();
 // Translate text that the game or dashboard changes later
