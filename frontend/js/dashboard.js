@@ -54,3 +54,93 @@ show("tip", thisWeek.length === 0
     : average(thisWeek, "moves") > 14
         ? "Try saying each fruit's name as you turn a card. It can help you remember its place."
         : "Nicely done. When you feel ready, try the next level.");
+
+
+
+        // Water tracker: the count starts again each day
+const today = new Date().toDateString();
+let water = { date: today, glasses: 0 };
+
+try {
+    const saved = JSON.parse(localStorage.getItem("medhira-water"));
+    if (saved && saved.date === today) water = saved;
+} catch (error) {
+    console.warn("Water count could not be read", error);
+}
+
+show("water-count", water.glasses);
+
+document.getElementById("water-btn").addEventListener("click", function () {
+    water.glasses++;
+    show("water-count", water.glasses);
+    try {
+        localStorage.setItem("medhira-water", JSON.stringify(water));
+    } catch (error) {
+        console.warn("Water count could not be saved", error);
+    }
+});
+
+
+// Medicine list: names stay saved, ticks reset each day
+let meds = [];
+try {
+    meds = JSON.parse(localStorage.getItem("medhira-meds")) || [];
+} catch (error) {
+    console.warn("Medicines could not be read", error);
+}
+
+function saveMeds() {
+    try {
+        localStorage.setItem("medhira-meds", JSON.stringify(meds));
+    } catch (error) {
+        console.warn("Medicines could not be saved", error);
+    }
+}
+
+function showMeds() {
+    const list = document.getElementById("med-list");
+    list.textContent = "";
+    meds.sort((a, b) => a.time.localeCompare(b.time));
+
+    meds.forEach(med => {
+        const item = document.createElement("li");
+        const label = document.createElement("label");
+        const tick = document.createElement("input");
+        const remove = document.createElement("button");
+
+        tick.type = "checkbox";
+        tick.checked = med.takenOn === today;
+        tick.addEventListener("change", () => {
+            med.takenOn = tick.checked ? today : "";
+            saveMeds();
+        });
+        label.append(tick, med.time + "  " + med.name);
+
+        remove.type = "button";
+        remove.textContent = "Remove";
+        remove.addEventListener("click", () => {
+            meds.splice(meds.indexOf(med), 1);
+            saveMeds();
+            showMeds();
+        });
+
+        item.append(label, remove);
+        list.appendChild(item);
+    });
+}
+
+document.getElementById("med-add").addEventListener("click", () => {
+    const name = document.getElementById("med-name");
+    const time = document.getElementById("med-time");
+    if (!name.value.trim() || !time.value) {
+        alert("Please enter both a name and a time.");
+        return;
+    }
+    meds.push({ name: name.value.trim(), time: time.value, takenOn: "" });
+    saveMeds();
+    showMeds();
+    name.value = "";
+    time.value = "";
+});
+
+showMeds();

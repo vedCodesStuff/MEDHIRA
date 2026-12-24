@@ -16,12 +16,28 @@
     <a href="index.html">Home</a>
 </nav>
 <main>
+    
+    <section id="medicine" class="card wide">
+    <h2>Today’s Medicines</h2>
+    <label>Name <input id="med-name" type="text"></label>
+    <label>Time <input id="med-time" type="time"></label>
+    <button type="button" id="med-add" class="button">Add</button>
+    <ul id="med-list"></ul>
+</section>
+    
     <section id="today" class="card wide">
         <h1>Hello!</h1>
         <p>Ready for a little memory practice?</p>
         <a class="button" href="memory-game.html">Play Memory Game</a>
-        <p>Water and medicine reminders: coming soon.</p>
+        
     </section>
+
+    <section id="water" class="card wide">
+        <h2>Water Today</h2>
+        <p>Glasses: <strong id="water-count">0</strong></p>
+        <button type="button" id="water-btn" class="button">I drank a glass</button>
+    </section>
+
     <section id="performance" class="card wide">
         <h2>Performance</h2>
         <div class="stats">

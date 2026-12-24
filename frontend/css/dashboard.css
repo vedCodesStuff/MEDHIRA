@@ -23,3 +23,12 @@ main { flex: 1; display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;
     main { display: block; padding: 12px; }
     .card { margin-bottom: 14px; }
 }
+
+button.button { border: none; font: inherit; font-weight: bold; cursor: pointer; }
+button.button:focus-visible { outline: 4px solid #e09b32; }
+
+#medicine label { display: inline-block; margin-right: 12px; }
+#medicine input { font: inherit; padding: 10px; border: 2px solid #245c48; border-radius: 8px; }
+#med-list { list-style: none; }
+#med-list li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid #e8f2ec; }
+#med-list input { width: 24px; height: 24px; margin-right: 10px; }
