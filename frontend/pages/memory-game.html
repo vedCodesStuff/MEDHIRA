@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Memory Game | MEDHIRA</title>
+<link rel="stylesheet" href="../css/memory-game.css">
+</head>
+<body>
+<header><h1>MEDHIRA</h1><p>Memory Matching Game</p></header>
+<main class="game-container">
+    <a class="home-link" href="index.html">← Back to Home</a>
+<h2>Find the matching pairs</h2>
+<p class="instructions">Choose a level, then tap two cards.</p>
+<div class="difficulty-selection" role="group" aria-label="Select difficulty"><button type="button" class="difficulty-btn" data-level="easy">Easy</button><button type="button" class="difficulty-btn" data-level="medium">Medium</button><button type="button" class="difficulty-btn" data-level="hard">Hard</button></div>
+<div class="game-info">
+<p>Moves <span id="moves">0</span></p>
+<p>Score <span id="score">0</span></p>
+<p>Time <span id="timer">00:00</span></p>
+</div>
+<p id="game-status" role="status" aria-live="polite">Find all 8 matching pairs!</p>
+<div id="game-board" class="game-board" role="group" aria-label="Memory cards"></div>
+<button type="button" id="restart-btn">Restart Game</button>
+</main>
+<div id="completion-screen" class="completion-screen" hidden>
+<div class="completion-card">
+<h2>Well done!</h2>
+<p>You found all 8 pairs.</p>
+<div class="final-results">
+<p>Score <span id="final-score">0</span></p>
+<p>Moves <span id="final-moves">0</span></p>
+<p>Time <span id="final-time">00:00</span></p>
+</div>
+<button type="button" id="play-again-btn">Play Again</button>
+</div>
+</div>
+<script src="../js/memory-game.js"></script>
+</body>
+</html>
