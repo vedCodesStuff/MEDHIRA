@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Day | MEDHIRA</title>
+    <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+<body>
+<nav class="sidebar">
+    <div class="logo">MEDHIRA</div>
+    <a href="#today">My Day</a>
+    <a href="#performance">Performance</a>
+    <a href="#weekly">Weekly Report</a>
+    <a href="#improve">Improvement</a>
+    <a href="index.html">Home</a>
+</nav>
+<main>
+    <section id="today" class="card wide">
+        <h1>Hello!</h1>
+        <p>Ready for a little memory practice?</p>
+        <a class="button" href="memory-game.html">Play Memory Game</a>
+        <p>Water and medicine reminders: coming soon.</p>
+    </section>
+    <section id="performance" class="card wide">
+        <h2>Performance</h2>
+        <div class="stats">
+            <p>Games this week <span id="games">0</span></p>
+            <p>Average moves <span id="avg-moves">–</span></p>
+            <p>Average time <span id="avg-time">–</span></p>
+            <p>Best time <span id="best-time">–</span></p>
+        </div>
+    </section>
+    <section id="weekly" class="card">
+        <h2>Weekly Report</h2>
+        <p>Games played in the last 7 days</p>
+        <ul id="days"></ul>
+    </section>
+    <section id="improve" class="card">
+        <h2>Improvement</h2>
+        <p id="progress"></p>
+        <p id="tip"></p>
+    </section>
+</main>
+<script src="../js/dashboard.js"></script>
+</body>
+</html>

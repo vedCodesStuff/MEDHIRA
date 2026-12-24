@@ -77,6 +77,16 @@ function startTimer() {
 // Display game completion screen
 function showCompletionScreen() {
 
+    // Save this result for the dashboard report
+    try {
+        const results = JSON.parse(localStorage.getItem("medhira-results")) || [];
+        results.push({ date: Date.now(), level: currentDifficulty, moves: moves, seconds: seconds });
+        localStorage.setItem("medhira-results", JSON.stringify(results));
+    } catch (error) {
+        console.warn("Result could not be saved", error);
+    }
+
+
     // Display final results
     finalScoreDisplay.textContent = score;
     finalMovesDisplay.textContent = moves;
