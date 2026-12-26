@@ -1,26 +1,27 @@
 # MEDHIRA
 
-**AI-Based Cognitive Gaming and Memory Assistance Platform**
+A cognitive gaming and memory assistance web prototype for elderly users.
 
-MEDHIRA is a multilingual cognitive gaming and memory assistance platform designed to support elderly users through interactive brain-training activities.
+## Features
+- Memory matching game and pattern game, each with three levels
+- User dashboard with water tracker and medicine checklist
+- Weekly memory game report and caregiver view
+- English, Hindi and Assamese (partial)
 
-## Initial Prototype
+## Tech stack
+HTML, CSS, JavaScript, Python (Flask), SQLite
 
-- Memory games
-- Attention and concentration exercises
-- Pattern and object recognition
-- Daily routine recall
-- Multilingual support: English, Hindi and Assamese
-- Caregiver dashboard
-- Adaptive game difficulty using AI/ML
+## Run locally (Windows)
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe backend\app.py
+```
+Then open http://127.0.0.1:5000
 
-## Technology Stack
-
-- Python
-- HTML, CSS and JavaScript
-- Git and GitHub
-- AI/ML
-
-## Development Status
-
-Prototype development and environment setup.
+## Current limitations
+- No login; one shared record on one computer
+- Pattern game scores are not saved
+- Reports use simple rules, not AI/ML
+- Medicine list has no alerts
+- Not a medical or diagnostic tool
