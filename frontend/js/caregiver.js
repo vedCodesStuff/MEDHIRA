@@ -1,12 +1,4 @@
-// MEDHIRA - Caregiver view (read only)
-function read(key, fallback) {
-    try {
-        return JSON.parse(localStorage.getItem(key)) || fallback;
-    } catch (error) {
-        return fallback;
-    }
-}
-
+// MEDHIRA - Caregiver view (read only, data from the server)
 function make(tag, text, className) {
     const element = document.createElement(tag);
     element.textContent = text;
@@ -14,19 +6,43 @@ function make(tag, text, className) {
     return element;
 }
 
+const show = (id, text) => document.getElementById(id).textContent = text;
 const today = new Date().toDateString();
-document.getElementById("care-water").textContent = water.date === today ? water.glasses : 0;
-const meds = read("medhira-meds", []);
 
+function load(path, render) {
+    fetch(path)
+        .then(response => {
+            if (!response.ok) throw new Error("Server error");
+            return response.json();
+        })
+        .then(render)
+        .catch(error => {
+            console.warn(path, error);
+            alert("Could not load some information. Check that the server is running.");
+        });
+}
 
-document.getElementById("care-water").textContent = water.date === today ? water.glasses : 0;
-document.getElementById("care-ticked").textContent =
-    meds.filter(med => med.takenOn === today).length + " / " + meds.length;
+load("/api/water", data => show("care-water", data.glasses));
 
+load("/api/medicines", meds => {
+    show("care-ticked", meds.filter(med => med.taken).length + " / " + meds.length);
 
-function showGames(games) {
-    document.getElementById("care-count").textContent =
-        games.filter(game => game.date.toDateString() === today).length;
+    const list = document.getElementById("care-meds");
+    meds.forEach(med => {
+        const item = make("li", "", med.taken ? "done" : "");
+        item.append(
+            make("span", med.time + "  " + med.name),
+            make("strong", med.taken ? "✅ Ticked" : "⏳ Not ticked")
+        );
+        list.appendChild(item);
+    });
+    if (!meds.length) list.appendChild(make("li", "No medicines added."));
+});
+
+load("/api/results", rows => {
+    // The database stores UTC, so convert to local time
+    const games = rows.map(r => ({ ...r, date: new Date(r.played_at.replace(" ", "T") + "Z") }));
+    show("care-count", games.filter(game => game.date.toDateString() === today).length);
 
     const chart = document.getElementById("care-chart");
     const recent = games.slice(-7);
@@ -42,27 +58,4 @@ function showGames(games) {
         chart.appendChild(column);
     });
     if (!recent.length) chart.appendChild(make("p", "No games played yet."));
-}
-
-fetch("/api/results")
-    .then(response => {
-        if (!response.ok) throw new Error("Server error");
-        return response.json();
-    })
-    .then(rows => showGames(rows.map(r => ({ ...r, date: new Date(r.played_at.replace(" ", "T") + "Z") }))))
-    .catch(error => {
-        console.warn(error);
-        document.getElementById("care-chart").textContent = "Results could not be loaded.";
-    });
-
-    // Water count from the server
-fetch("/api/water")
-    .then(response => {
-        if (!response.ok) throw new Error("Server error");
-        return response.json();
-    })
-    .then(data => document.getElementById("care-water").textContent = data.glasses)
-    .catch(error => {
-        console.warn(error);
-        document.getElementById("care-water").textContent = "–";
-    });
+});

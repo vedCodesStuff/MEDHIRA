@@ -88,52 +88,55 @@ waterButton.addEventListener("click", () => {
     updateWater({ method: "POST" }).finally(() => waterButton.disabled = false);
 });
 
-// Medicine list: names stay saved, ticks reset each day
-let meds = [];
-try {
-    meds = JSON.parse(localStorage.getItem("medhira-meds")) || [];
-} catch (error) {
-    console.warn("Medicines could not be read", error);
+// Medicine list: saved on the server
+function medRequest(path, method = "GET", body) {
+    return fetch("/api/medicines" + path, {
+        method: method,
+        headers: { "Content-Type": "application/json" },
+        body: body ? JSON.stringify(body) : undefined
+    }).then(response => {
+        if (!response.ok) throw new Error("Server error");
+        return response.json();
+    });
 }
 
-function saveMeds() {
-    try {
-        localStorage.setItem("medhira-meds", JSON.stringify(meds));
-    } catch (error) {
-        console.warn("Medicines could not be saved", error);
-    }
+function medError(error) {
+    console.warn(error);
+    alert("Could not reach the server. Please try again.");
 }
 
 function showMeds() {
-    const list = document.getElementById("med-list");
-    list.textContent = "";
-    meds.sort((a, b) => a.time.localeCompare(b.time));
+    return medRequest("").then(meds => {
+        const list = document.getElementById("med-list");
+        list.textContent = "";
 
-    meds.forEach(med => {
-        const item = document.createElement("li");
-        const label = document.createElement("label");
-        const tick = document.createElement("input");
-        const remove = document.createElement("button");
+        meds.forEach(med => {
+            const item = document.createElement("li");
+            const label = document.createElement("label");
+            const tick = document.createElement("input");
+            const remove = document.createElement("button");
 
-        tick.type = "checkbox";
-        tick.checked = med.takenOn === today;
-        tick.addEventListener("change", () => {
-            med.takenOn = tick.checked ? today : "";
-            saveMeds();
+            tick.type = "checkbox";
+            tick.checked = med.taken;
+            tick.addEventListener("change", () => {
+                medRequest("/" + med.id, "PATCH", { taken: tick.checked })
+                    .catch(error => {
+                        tick.checked = !tick.checked; // undo if not saved
+                        medError(error);
+                    });
+            });
+            label.append(tick, med.time + "  " + med.name);
+
+            remove.type = "button";
+            remove.textContent = "Remove";
+            remove.addEventListener("click", () => {
+                medRequest("/" + med.id, "DELETE").then(showMeds).catch(medError);
+            });
+
+            item.append(label, remove);
+            list.appendChild(item);
         });
-        label.append(tick, med.time + "  " + med.name);
-
-        remove.type = "button";
-        remove.textContent = "Remove";
-        remove.addEventListener("click", () => {
-            meds.splice(meds.indexOf(med), 1);
-            saveMeds();
-            showMeds();
-        });
-
-        item.append(label, remove);
-        list.appendChild(item);
-    });
+    }).catch(medError);
 }
 
 document.getElementById("med-add").addEventListener("click", () => {
@@ -143,11 +146,13 @@ document.getElementById("med-add").addEventListener("click", () => {
         alert("Please enter both a name and a time.");
         return;
     }
-    meds.push({ name: name.value.trim(), time: time.value, takenOn: "" });
-    saveMeds();
-    showMeds();
-    name.value = "";
-    time.value = "";
+    medRequest("", "POST", { name: name.value.trim(), time: time.value })
+        .then(() => {
+            name.value = "";
+            time.value = "";
+            return showMeds();
+        })
+        .catch(medError);
 });
 
 showMeds();
