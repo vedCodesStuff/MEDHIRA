@@ -15,7 +15,7 @@ function make(tag, text, className) {
 }
 
 const today = new Date().toDateString();
-const water = read("medhira-water", {});
+document.getElementById("care-water").textContent = water.date === today ? water.glasses : 0;
 const meds = read("medhira-meds", []);
 
 
@@ -53,4 +53,16 @@ fetch("/api/results")
     .catch(error => {
         console.warn(error);
         document.getElementById("care-chart").textContent = "Results could not be loaded.";
+    });
+
+    // Water count from the server
+fetch("/api/water")
+    .then(response => {
+        if (!response.ok) throw new Error("Server error");
+        return response.json();
+    })
+    .then(data => document.getElementById("care-water").textContent = data.glasses)
+    .catch(error => {
+        console.warn(error);
+        document.getElementById("care-water").textContent = "–";
     });

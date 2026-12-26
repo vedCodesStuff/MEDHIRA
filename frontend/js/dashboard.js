@@ -64,27 +64,28 @@ fetch("/api/results")
         show("progress", "Results could not be loaded.");
     });
 
-// Water tracker: the count starts again each day
-const today = new Date().toDateString();
-let water = { date: today, glasses: 0 };
+// Water tracker: the count is saved on the server
+const today = new Date().toDateString(); // also used by the medicine list
 
-try {
-    const saved = JSON.parse(localStorage.getItem("medhira-water"));
-    if (saved && saved.date === today) water = saved;
-} catch (error) {
-    console.warn("Water count could not be read", error);
+function updateWater(options) {
+    return fetch("/api/water", options)
+        .then(response => {
+            if (!response.ok) throw new Error("Server error");
+            return response.json();
+        })
+        .then(data => show("water-count", data.glasses))
+        .catch(error => {
+            console.warn(error);
+            alert("Could not reach the server. Please try again.");
+        });
 }
 
-show("water-count", water.glasses);
+updateWater();
 
-document.getElementById("water-btn").addEventListener("click", function () {
-    water.glasses++;
-    show("water-count", water.glasses);
-    try {
-        localStorage.setItem("medhira-water", JSON.stringify(water));
-    } catch (error) {
-        console.warn("Water count could not be saved", error);
-    }
+const waterButton = document.getElementById("water-btn");
+waterButton.addEventListener("click", () => {
+    waterButton.disabled = true; // prevents accidental double taps
+    updateWater({ method: "POST" }).finally(() => waterButton.disabled = false);
 });
 
 // Medicine list: names stay saved, ticks reset each day
