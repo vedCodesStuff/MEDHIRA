@@ -72,6 +72,17 @@ Thursday|गुरुवार|বৃহস্পতিবাৰ
 Friday|शुक्रवार|শুক্ৰবাৰ
 Saturday|शनिवार|শনিবাৰ
 Sunday|रविवार|দেওবাৰ
+Caregiver View|देखभालकर्ता पृष्ठ|যত্ন লওঁতাৰ পৃষ্ঠা
+Glasses of water today|आज पिए गए पानी के गिलास|আজি খোৱা পানীৰ গিলাচ
+Medicines ticked today|आज निशान लगी दवाइयाँ|আজি চিহ্ন দিয়া ঔষধ
+Games played today|आज खेले गए खेल|আজি খেলা খেল
+Medicine Checklist|दवाइयों की सूची|ঔষধৰ তালিকা
+Recent Games|हाल के खेल|শেহতীয়া খেল
+Time taken in seconds. A shorter bar means a quicker game.|समय सेकंड में। छोटी पट्टी यानी तेज़ खेल।|সময় ছেকেণ্ডত। চুটি দণ্ড মানে সোনকালে শেষ হোৱা খেল।
+✅ Ticked|✅ निशान लगा है|✅ চিহ্ন দিয়া হৈছে
+⏳ Not ticked|⏳ निशान नहीं लगा|⏳ চিহ্ন দিয়া হোৱা নাই
+No medicines added.|कोई दवा नहीं जोड़ी गई।|কোনো ঔষধ যোগ কৰা হোৱা নাই।
+No games played yet.|अभी कोई खेल नहीं खेला।|এতিয়ালৈকে কোনো খেল খেলা হোৱা নাই।
 Your moves are about the same or higher than last week. Every practice counts.|आपकी चालें पिछले सप्ताह जितनी या अधिक हैं। हर अभ्यास मायने रखता है।|আপোনাৰ চাল যোৱা সপ্তাহৰ সমান বা বেছি। প্ৰতিটো অনুশীলনৰ মূল্য আছে।
 Your progress will be compared once you have games from two weeks.|दो सप्ताह के खेल होने पर प्रगति की तुलना होगी।|দুটা সপ্তাহৰ খেল হ’লে অগ্ৰগতি তুলনা কৰা হ’ব।
 Play your first game to start your report.|रिपोर्ट शुरू करने के लिए पहला खेल खेलें।|প্ৰতিবেদন আৰম্ভ কৰিবলৈ প্ৰথম খেলটো খেলক।

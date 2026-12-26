@@ -7,29 +7,43 @@ function read(key, fallback) {
     }
 }
 
-function addLine(listId, text) {
-    const item = document.createElement("li");
-    item.textContent = text;
-    document.getElementById(listId).appendChild(item);
+function make(tag, text, className) {
+    const element = document.createElement(tag);
+    element.textContent = text;
+    if (className) element.className = className;
+    return element;
 }
 
 const today = new Date().toDateString();
-
 const water = read("medhira-water", {});
-document.getElementById("care-water").textContent =
-    water.date === today ? water.glasses : 0;
-
 const meds = read("medhira-meds", []);
-meds.forEach(med => {
-    const status = med.takenOn === today ? "✅ Ticked" : "⬜ Not ticked";
-    addLine("care-meds", med.time + "  " + med.name + " — " + status);
-});
-if (!meds.length) addLine("care-meds", "No medicines added.");
+const games = read("medhira-results", []);
 
-const games = read("medhira-results", []).slice(-5).reverse();
-games.forEach(game => {
-    const date = new Date(game.date).toLocaleDateString("en-IN");
-    addLine("care-games",
-        date + " — " + game.level + ", " + game.moves + " moves, " + game.seconds + " seconds");
+document.getElementById("care-water").textContent = water.date === today ? water.glasses : 0;
+document.getElementById("care-ticked").textContent =
+    meds.filter(med => med.takenOn === today).length + " / " + meds.length;
+document.getElementById("care-count").textContent =
+    games.filter(game => new Date(game.date).toDateString() === today).length;
+
+const list = document.getElementById("care-meds");
+meds.forEach(med => {
+    const done = med.takenOn === today;
+    const item = make("li", "", done ? "done" : "");
+    item.append(make("span", med.time + "  " + med.name), make("strong", done ? "✅ Ticked" : "⏳ Not ticked"));
+    list.appendChild(item);
 });
-if (!games.length) addLine("care-games", "No games played yet.");
+if (!meds.length) list.appendChild(make("li", "No medicines added."));
+
+const chart = document.getElementById("care-chart");
+const recent = games.slice(-7);
+const longest = Math.max(1, ...recent.map(game => game.seconds));
+recent.forEach(game => {
+    const column = make("div", "", "column");
+    const bar = make("div", "", "bar");
+    bar.style.height = Math.max(4, game.seconds / longest * 150) + "px";
+    const level = game.level.charAt(0).toUpperCase() + game.level.slice(1);
+    const date = new Date(game.date).toLocaleDateString("en-IN", { day: "numeric", month: "numeric" });
+    column.append(make("strong", game.seconds), bar, make("div", date), make("div", level));
+    chart.appendChild(column);
+});
+if (!recent.length) chart.appendChild(make("p", "No games played yet."));

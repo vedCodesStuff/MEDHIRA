@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Caregiver | MEDHIRA</title>
     <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/caregiver.css">
 </head>
 <body>
 <nav class="sidebar">
@@ -13,17 +14,20 @@
     <a href="index.html">Home</a>
 </nav>
 <main>
-    <section class="card wide">
-        <h1>Caregiver View</h1>
-        <p>Water today: <strong id="care-water">0</strong> glasses</p>
-    </section>
+    <h1 class="wide">Caregiver View</h1>
+    <div class="wide tiles">
+        <p class="tile">💧 <span>Glasses of water today</span> <b id="care-water">0</b></p>
+        <p class="tile">💊 <span>Medicines ticked today</span> <b id="care-ticked">0 / 0</b></p>
+        <p class="tile">🎮 <span>Games played today</span> <b id="care-count">0</b></p>
+    </div>
     <section class="card wide">
         <h2>Medicine Checklist</h2>
         <ul id="care-meds"></ul>
     </section>
     <section class="card wide">
         <h2>Recent Games</h2>
-        <ul id="care-games"></ul>
+        <p>Time taken in seconds. A shorter bar means a quicker game.</p>
+        <div id="care-chart"></div>
     </section>
 </main>
 <script src="../js/caregiver.js"></script>
