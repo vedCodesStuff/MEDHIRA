@@ -59,3 +59,38 @@ load("/api/results", rows => {
     });
     if (!recent.length) chart.appendChild(make("p", "No games played yet."));
 });
+
+// Pattern game summary (last 7 days), added as its own card
+fetch("/api/pattern-results")
+    .then(response => {
+        if (!response.ok) throw new Error("Server error");
+        return response.json();
+    })
+    .then(rows => {
+        const start = new Date();
+        start.setHours(0, 0, 0, 0);
+        start.setDate(start.getDate() - 6);
+        const week = rows.filter(r => new Date(r.played_at.replace(" ", "T") + "Z") >= start);
+
+        const card = document.createElement("section");
+        card.className = "card wide";
+        const title = document.createElement("h2");
+        title.textContent = "Pattern Game";
+        card.appendChild(title);
+
+        const lines = week.length ? ["easy", "medium", "hard"].map(level => {
+            const games = week.filter(r => r.level === level);
+            if (!games.length) return "";
+            const average = games.reduce((sum, r) => sum + r.mistakes, 0) / games.length;
+            const name = level.charAt(0).toUpperCase() + level.slice(1);
+            return name + ": " + games.length + " game(s), " + average.toFixed(1) + " mistakes on average";
+        }).filter(Boolean) : ["No pattern games in the last 7 days."];
+
+        lines.forEach(text => {
+            const line = document.createElement("p");
+            line.textContent = text;
+            card.appendChild(line);
+        });
+        document.querySelector("main").appendChild(card);
+    })
+    .catch(error => console.warn("Pattern results could not be loaded", error));

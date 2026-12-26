@@ -68,8 +68,25 @@ function choose(button, correct, answer) {
             newRound();
         } else {
             message.textContent = "Well done!";
+            saveResult();
         }
     }, 1500);
+}
+
+// Send the finished game to the server
+function saveResult() {
+    fetch("/api/pattern-results", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ level: level, mistakes: mistakes })
+    })
+        .then(response => {
+            if (!response.ok) throw new Error("Server error");
+        })
+        .catch(error => {
+            console.warn(error);
+            message.textContent = "Well done! The score could not be saved.";
+        });
 }
 
 function restart() {

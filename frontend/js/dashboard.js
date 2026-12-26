@@ -64,79 +64,75 @@ fetch("/api/results")
         show("progress", "Results could not be loaded.");
     });
 
-// Water tracker: the count is saved on the server
-const today = new Date().toDateString(); // also used by the medicine list
+// Water tracker: the count starts again each day
+const today = new Date().toDateString();
+let water = { date: today, glasses: 0 };
 
-function updateWater(options) {
-    return fetch("/api/water", options)
-        .then(response => {
-            if (!response.ok) throw new Error("Server error");
-            return response.json();
-        })
-        .then(data => show("water-count", data.glasses))
-        .catch(error => {
-            console.warn(error);
-            alert("Could not reach the server. Please try again.");
-        });
+try {
+    const saved = JSON.parse(localStorage.getItem("medhira-water"));
+    if (saved && saved.date === today) water = saved;
+} catch (error) {
+    console.warn("Water count could not be read", error);
 }
 
-updateWater();
+show("water-count", water.glasses);
 
-const waterButton = document.getElementById("water-btn");
-waterButton.addEventListener("click", () => {
-    waterButton.disabled = true; // prevents accidental double taps
-    updateWater({ method: "POST" }).finally(() => waterButton.disabled = false);
+document.getElementById("water-btn").addEventListener("click", function () {
+    water.glasses++;
+    show("water-count", water.glasses);
+    try {
+        localStorage.setItem("medhira-water", JSON.stringify(water));
+    } catch (error) {
+        console.warn("Water count could not be saved", error);
+    }
 });
 
-// Medicine list: saved on the server
-function medRequest(path, method = "GET", body) {
-    return fetch("/api/medicines" + path, {
-        method: method,
-        headers: { "Content-Type": "application/json" },
-        body: body ? JSON.stringify(body) : undefined
-    }).then(response => {
-        if (!response.ok) throw new Error("Server error");
-        return response.json();
-    });
+// Medicine list: names stay saved, ticks reset each day
+let meds = [];
+try {
+    meds = JSON.parse(localStorage.getItem("medhira-meds")) || [];
+} catch (error) {
+    console.warn("Medicines could not be read", error);
 }
 
-function medError(error) {
-    console.warn(error);
-    alert("Could not reach the server. Please try again.");
+function saveMeds() {
+    try {
+        localStorage.setItem("medhira-meds", JSON.stringify(meds));
+    } catch (error) {
+        console.warn("Medicines could not be saved", error);
+    }
 }
 
 function showMeds() {
-    return medRequest("").then(meds => {
-        const list = document.getElementById("med-list");
-        list.textContent = "";
+    const list = document.getElementById("med-list");
+    list.textContent = "";
+    meds.sort((a, b) => a.time.localeCompare(b.time));
 
-        meds.forEach(med => {
-            const item = document.createElement("li");
-            const label = document.createElement("label");
-            const tick = document.createElement("input");
-            const remove = document.createElement("button");
+    meds.forEach(med => {
+        const item = document.createElement("li");
+        const label = document.createElement("label");
+        const tick = document.createElement("input");
+        const remove = document.createElement("button");
 
-            tick.type = "checkbox";
-            tick.checked = med.taken;
-            tick.addEventListener("change", () => {
-                medRequest("/" + med.id, "PATCH", { taken: tick.checked })
-                    .catch(error => {
-                        tick.checked = !tick.checked; // undo if not saved
-                        medError(error);
-                    });
-            });
-            label.append(tick, med.time + "  " + med.name);
-
-            remove.type = "button";
-            remove.textContent = "Remove";
-            remove.addEventListener("click", () => {
-                medRequest("/" + med.id, "DELETE").then(showMeds).catch(medError);
-            });
-
-            item.append(label, remove);
-            list.appendChild(item);
+        tick.type = "checkbox";
+        tick.checked = med.takenOn === today;
+        tick.addEventListener("change", () => {
+            med.takenOn = tick.checked ? today : "";
+            saveMeds();
         });
-    }).catch(medError);
+        label.append(tick, med.time + "  " + med.name);
+
+        remove.type = "button";
+        remove.textContent = "Remove";
+        remove.addEventListener("click", () => {
+            meds.splice(meds.indexOf(med), 1);
+            saveMeds();
+            showMeds();
+        });
+
+        item.append(label, remove);
+        list.appendChild(item);
+    });
 }
 
 document.getElementById("med-add").addEventListener("click", () => {
@@ -146,13 +142,46 @@ document.getElementById("med-add").addEventListener("click", () => {
         alert("Please enter both a name and a time.");
         return;
     }
-    medRequest("", "POST", { name: name.value.trim(), time: time.value })
-        .then(() => {
-            name.value = "";
-            time.value = "";
-            return showMeds();
-        })
-        .catch(medError);
+    meds.push({ name: name.value.trim(), time: time.value, takenOn: "" });
+    saveMeds();
+    showMeds();
+    name.value = "";
+    time.value = "";
 });
 
 showMeds();
+
+// Pattern game summary (last 7 days), added as its own card
+fetch("/api/pattern-results")
+    .then(response => {
+        if (!response.ok) throw new Error("Server error");
+        return response.json();
+    })
+    .then(rows => {
+        const start = new Date();
+        start.setHours(0, 0, 0, 0);
+        start.setDate(start.getDate() - 6);
+        const week = rows.filter(r => new Date(r.played_at.replace(" ", "T") + "Z") >= start);
+
+        const card = document.createElement("section");
+        card.className = "card wide";
+        const title = document.createElement("h2");
+        title.textContent = "Pattern Game";
+        card.appendChild(title);
+
+        const lines = week.length ? ["easy", "medium", "hard"].map(level => {
+            const games = week.filter(r => r.level === level);
+            if (!games.length) return "";
+            const average = games.reduce((sum, r) => sum + r.mistakes, 0) / games.length;
+            const name = level.charAt(0).toUpperCase() + level.slice(1);
+            return name + ": " + games.length + " game(s), " + average.toFixed(1) + " mistakes on average";
+        }).filter(Boolean) : ["No pattern games in the last 7 days."];
+
+        lines.forEach(text => {
+            const line = document.createElement("p");
+            line.textContent = text;
+            card.appendChild(line);
+        });
+        document.querySelector("main").appendChild(card);
+    })
+    .catch(error => console.warn("Pattern results could not be loaded", error));
