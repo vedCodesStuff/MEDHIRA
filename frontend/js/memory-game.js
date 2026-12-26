@@ -98,7 +98,19 @@ function showCompletionScreen() {
         String(minutes).padStart(2, "0") + ":" +
         String(remainingSeconds).padStart(2, "0");
 
-    // Show completion screen
+    
+        // Send the result to the Flask server
+    fetch("/api/results", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ level: currentDifficulty, moves: moves, seconds: seconds })
+    })
+        .then(response => {
+            if (!response.ok) console.warn("Server did not save the result");
+        })
+        .catch(() => console.warn("Server is not running"));
+    
+        // Show completion screen
     completionScreen.hidden = false;
 
 }
