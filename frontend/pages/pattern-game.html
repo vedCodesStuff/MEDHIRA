@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pattern Game | MEDHIRA</title>
+    <link rel="stylesheet" href="../css/memory-game.css">
+    <link rel="stylesheet" href="../css/pattern-game.css">
+</head>
+<body>
+<header>
+    <h1>MEDHIRA</h1>
+    <p>Pattern Game</p>
+</header>
+<main class="game-container">
+    <a class="home-link" href="dashboard.html">← My Day</a>
+    <h2>What comes next?</h2>
+    <div class="difficulty-selection" role="group" aria-label="Select difficulty">
+        <button type="button" class="difficulty-btn active" data-level="easy">Easy</button>
+        <button type="button" class="difficulty-btn" data-level="medium">Medium</button>
+        <button type="button" class="difficulty-btn" data-level="hard">Hard</button>
+    </div>
+    <p id="round"></p>
+    <div id="sequence"></div>
+    <div id="choices"></div>
+    <p id="message" role="status"></p>
+    <button type="button" id="restart-btn">Restart Game</button>
+</main>
+<script src="../js/pattern-game.js"></script>
+<script src="../js/language.js"></script>
+</body>
+</html>
